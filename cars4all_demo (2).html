@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cars4All — Demo de Venda</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;}
+img{display:block;width:100%;object-fit:cover;}
+
+.topbar{background:#0a1628;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.logo span{color:#38bdf8;}
+.top-label{font-size:12px;color:#94a3b8;}
+.top-badge{font-size:11px;padding:4px 12px;border-radius:6px;font-weight:700;}
+.badge-active{background:#1e40af;color:#bfdbfe;}
+.badge-problem{background:#7f1d1d;color:#fca5a5;}
+.badge-done{background:#14532d;color:#86efac;}
+
+.stepper-wrap{background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 24px;overflow-x:auto;}
+.stepper{display:flex;align-items:center;gap:0;min-width:max-content;}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:all 0.3s;}
+.sc-done{background:#16a34a;color:#fff;}
+.sc-active{background:#1d4ed8;color:#fff;box-shadow:0 0 0 4px #bfdbfe;}
+.sc-prob{background:#dc2626;color:#fff;box-shadow:0 0 0 4px #fecaca;}
+.sc-pend{background:#e2e8f0;color:#94a3b8;border:1px solid #cbd5e1;}
+.sl{font-size:11px;padding:0 8px;white-space:nowrap;color:#64748b;}
+.sl-active{color:#1d4ed8;font-weight:700;}
+.sl-done{color:#16a34a;}
+.sl-prob{color:#dc2626;font-weight:700;}
+.sline{width:20px;height:1px;background:#e2e8f0;flex-shrink:0;}
+.sline-done{background:#16a34a;}
+
+.layout{display:grid;grid-template-columns:1fr 260px;gap:16px;padding:20px;max-width:1100px;margin:0 auto;}
+@media(max-width:700px){.layout{grid-template-columns:1fr;}}
+
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.photo-box{width:100%;height:190px;overflow:hidden;}
+.photo-box img{width:100%;height:190px;object-fit:cover;}
+.card-body{padding:20px;}
+
+.section-tag{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#1d4ed8;font-weight:700;margin-bottom:6px;}
+.section-tag-danger{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#dc2626;font-weight:700;margin-bottom:6px;}
+.card-title{font-size:17px;font-weight:700;color:#0f172a;margin-bottom:6px;}
+.card-sub{font-size:13px;color:#64748b;line-height:1.7;margin-bottom:16px;}
+
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.photo-tile{border-radius:8px;overflow:hidden;aspect-ratio:4/3;border:1px solid #e2e8f0;position:relative;}
+.photo-tile img{width:100%;height:100%;object-fit:cover;}
+.photo-tile-sel{border:2px solid #1d4ed8;}
+
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#f8fafc;border-radius:8px;margin-bottom:10px;border-left:3px solid #1d4ed8;}
+.info-row-success{border-left-color:#16a34a;background:#f0fdf4;}
+.info-row-warn{border-left-color:#d97706;background:#fffbeb;}
+.info-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.info-text{font-size:13px;color:#475569;line-height:1.5;}
+.info-text strong{color:#1e293b;}
+
+.dialogue{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.msg{display:flex;gap:8px;align-items:flex-start;}
+.msg-r{flex-direction:row-reverse;}
+.m-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+.m-av-staff{background:#dbeafe;}
+.m-av-client{background:#ede9fe;}
+.m-name{font-size:10px;color:#94a3b8;margin-bottom:3px;}
+.bubble{max-width:85%;padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.6;}
+.b-staff{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.b-client{background:#ede9fe;border:1px solid #c4b5fd;color:#4c1d95;}
+
+.check-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;background:#fff;transition:all 0.2s;user-select:none;}
+.check-item:hover{background:#f8fafc;}
+.check-item-on{background:#f0fdf4;border-color:#86efac;}
+.cb{width:20px;height:20px;border-radius:50%;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;transition:all 0.2s;}
+.cb-on{background:#16a34a;border-color:#16a34a;color:#fff;}
+.check-text{font-size:13px;color:#475569;}
+.check-text-on{color:#15803d;font-weight:600;}
+
+.car-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.car-opt{border:1px solid #e2e8f0;border-radius:10px;padding:13px;cursor:pointer;transition:all 0.2s;background:#fff;user-select:none;}
+.car-opt:hover{border-color:#93c5fd;background:#f8fafc;}
+.car-opt-sel{border:2px solid #1d4ed8;background:#eff6ff;}
+.car-badge{font-size:10px;padding:3px 10px;border-radius:20px;margin-bottom:8px;display:inline-block;font-weight:700;}
+.b-adp{background:#fef3c7;color:#92400e;}
+.b-hyb{background:#dbeafe;color:#1e40af;}
+.b-elec{background:#dcfce7;color:#166534;}
+.car-opt-name{font-size:13px;font-weight:700;color:#0f172a;margin-bottom:3px;}
+.car-opt-price{font-size:12px;color:#64748b;}
+
+.fin-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.fin-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 14px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;background:#fff;transition:all 0.2s;user-select:none;}
+.fin-row:hover{background:#f8fafc;}
+.fin-row-sel{border:2px solid #1d4ed8;background:#eff6ff;}
+.fin-name{font-size:13px;font-weight:700;color:#0f172a;}
+.fin-detail{font-size:11px;color:#64748b;margin-top:2px;}
+.fin-price{font-size:15px;font-weight:700;color:#1d4ed8;text-align:right;}
+.fin-badge{font-size:10px;padding:2px 8px;border-radius:6px;white-space:nowrap;font-weight:700;}
+.fb-rec{background:#dcfce7;color:#166534;}
+.fb-std{background:#f1f5f9;color:#64748b;}
+
+.prob-box{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:18px;margin-bottom:14px;}
+.prob-title{font-size:15px;font-weight:700;color:#dc2626;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.prob-desc{font-size:13px;color:#991b1b;line-height:1.6;margin-bottom:14px;}
+.prob-steps{display:flex;flex-direction:column;gap:8px;}
+.prob-step{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer;transition:all 0.2s;user-select:none;}
+.prob-step:hover{background:#f8fafc;}
+.prob-step-done{background:#f0fdf4;border-color:#86efac;}
+.ps-num{width:24px;height:24px;border-radius:50%;background:#f1f5f9;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#64748b;transition:all 0.2s;}
+.ps-num-done{background:#16a34a;border-color:#16a34a;color:#fff;}
+.ps-title{font-size:13px;font-weight:700;color:#0f172a;}
+.ps-desc{font-size:11px;color:#64748b;margin-top:2px;line-height:1.5;}
+.prob-step-done .ps-title{color:#15803d;}
+
+.final-box{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:22px;text-align:center;margin-bottom:14px;}
+.final-icon{font-size:2.5rem;color:#16a34a;margin-bottom:10px;}
+.final-title{font-size:18px;font-weight:700;color:#15803d;margin-bottom:6px;}
+.final-sub{font-size:13px;color:#166534;line-height:1.6;margin-bottom:16px;}
+.final-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;}
+.fg{background:#fff;border-radius:8px;padding:10px 13px;border:1px solid #e2e8f0;}
+.fg-l{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;}
+.fg-v{font-size:13px;font-weight:700;color:#0f172a;margin-top:3px;}
+
+.btn{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif;color:#334155;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;width:100%;justify-content:center;margin-top:8px;}
+.btn:hover{background:#f8fafc;border-color:#94a3b8;}
+.btn-primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+.btn-primary:hover{background:#1e40af;}
+.btn-back{background:#f8fafc;color:#64748b;}
+
+.side-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px;}
+.side-card h4{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#94a3b8;margin-bottom:12px;font-weight:700;}
+.client-row{display:flex;align-items:center;gap:10px;}
+.av{width:42px;height:42px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
+.cl-name{font-size:14px;font-weight:700;color:#0f172a;}
+.cl-sub{font-size:11px;color:#64748b;}
+.cl-need{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;}
+
+.prog-list{display:flex;flex-direction:column;gap:6px;}
+.pi{display:flex;align-items:center;gap:8px;font-size:11px;}
+.pd{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-box{background:#f8fafc;border-radius:8px;padding:10px;text-align:center;border:1px solid #e2e8f0;}
+.stat-val{font-size:20px;font-weight:700;color:#1d4ed8;}
+.stat-val-danger{color:#dc2626;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:2px;}
+
+.tip-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;}
+.tip-box-warn{background:#fffbeb;border-color:#fde68a;}
+.tip-label{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:6px;color:#1d4ed8;}
+.tip-box-warn .tip-label{color:#d97706;}
+.tip-box p{font-size:12px;color:#1e40af;line-height:1.5;}
+.tip-box-warn p{color:#92400e;}
+
+.msg-box{margin-bottom:12px;}
+.msg-box.success{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 14px;font-size:13px;color:#15803d;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Cars<span>4</span>All &nbsp;<span style="font-size:12px;color:#94a3b8;font-weight:400;">Demo de venda</span></div>
+  <div class="top-label" id="topLabel">Pas 1 de 7</div>
+  <div class="top-badge badge-active" id="topBadge">En curs</div>
+</div>
+
+<div class="stepper-wrap">
+  <div class="stepper" id="stepperEl"></div>
+</div>
+
+<div class="layout">
+  <div id="mainEl"></div>
+  <div id="sideEl"></div>
+</div>
+
+<script>
+var STEPS=[
+  {l:'Recepció',prob:false},
+  {l:'Necessitats',prob:false},
+  {l:'Vehicle',prob:false},
+  {l:'Adaptació',prob:false},
+  {l:'Finançament',prob:false},
+  {l:'Problema',prob:true},
+  {l:'Entrega',prob:false},
+];
+var STATUSES=['Recepció i benvinguda','Detecció de necessitats','Presentació vehicles','Adaptació tècnica','Finançament i ajuts','Gestió incidència','Tancament i entrega'];
+var TIPS=[
+  'Primer contacte: somriu, presenta\'t pel nom i convida a asseure\'s. No parlis de preus fins que el client estigui còmode.',
+  'Fes preguntes obertes: "Quin ús li donaràs?". No proposis cap vehicle fins tenir tota la informació.',
+  'Presenta 2-3 opcions. Deixa que el client toqui i s\'assegui sense cap pressió.',
+  'Les adaptacions requereixen certificat DGT. Implica sempre el tècnic especialitzat.',
+  'Presenta la quota mensual, no el total. Mostra primer l\'opció amb més ajuts per al client.',
+  'Una incidència gestionada bé pot convertir un client insatisfet en el millor ambaixador de l\'empresa.',
+  'L\'entrega és un moment emocional. Explica totes les funcions i assegura\'t que el client marxi satisfet.',
+];
+var IMGS={
+  r1:'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800&q=80',
+  r2:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=400&q=75',
+  r3:'https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=400&q=75',
+  c1:'https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=800&q=80',
+  c2:'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&q=75',
+  c3:'https://images.unsplash.com/photo-1462988515521-0ae01b1bfde9?w=400&q=75',
+  v1:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80',
+  v2:'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=400&q=75',
+  v3:'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&q=75',
+  a1:'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?w=800&q=80',
+  a2:'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=400&q=75',
+  a3:'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=400&q=75',
+  f1:'https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=800&q=80',
+  f2:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=75',
+  f3:'https://images.unsplash.com/photo-1471479917193-f00955256257?w=400&q=75',
+  e1:'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80',
+  e2:'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&q=75',
+  e3:'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400&q=75',
+  p1:'https://images.unsplash.com/photo-1621905251189-08b45249d3ef?w=800&q=80',
+};
+
+var cur=0;
+var state={car:null,fin:null,checks:[false,false,false,false],probSteps:[false,false,false,false,false]};
+
+function phImg(src,alt,cls){
+  return '<img src="'+src+'" alt="'+alt+'" class="'+(cls||'')+'" onerror="this.style.background=\'#e2e8f0\';this.alt=\'\';" loading="lazy">';
+}
+
+function tile(src,alt,active){
+  return '<div class="photo-tile '+(active?'photo-tile-sel':'')+'">'+phImg(src,alt)+'</div>';
+}
+
+var SCENES=[
+  // 0 RECEPCIO
+  function(){return ''+
+    '<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.r1,'Recepció Cars4All')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 1 — Recepció</div>'+
+        '<div class="card-title">La Roser arriba al concessionari</div>'+
+        '<div class="card-sub">Primera visita. El comercial Marc la rep a l\'entrada, la saluda pel nom i l\'acompanya a la zona d\'atenció. Sense pressions, sense parlar de preus.</div>'+
+        '<div class="dialogue">'+
+          '<div class="msg"><div class="m-av m-av-staff">👨‍💼</div><div><div class="m-name">Marc — Comercial</div><div class="bubble b-staff">Bon dia! Sóc en Marc. Estem aquí per ajudar-te, sense pressa. Vols un cafè mentre parlem?</div></div></div>'+
+          '<div class="msg msg-r"><div class="m-av m-av-client">🧑‍🦽</div><div><div class="m-name">Roser — Client</div><div class="bubble b-client">Hola! He trucat la setmana passada. Estic buscant un vehicle adaptat, vaig en cadira de rodes.</div></div></div>'+
+          '<div class="msg"><div class="m-av m-av-staff">👨‍💼</div><div><div class="m-name">Marc</div><div class="bubble b-staff">Perfecte, som especialistes en vehicles adaptats. Asseu-te còmodament, comencem per entendre bé el que necessites.</div></div></div>'+
+        '</div>'+
+        '<div class="photo-grid">'+tile(IMGS.r1,'Entrada',true)+tile(IMGS.r2,'Zona atenció')+tile(IMGS.r3,'Sala espera')+'</div>'+
+        '<div class="info-row"><span class="info-icon">ℹ️</span><div class="info-text"><strong>Espai 100% accessible:</strong> Rampes, passadissos amples i bany adaptat. El client se sent còmode des del primer moment.</div></div>'+
+        '<button class="btn btn-primary" onclick="next()">Continuar →</button>'+
+      '</div>'+
+    '</div>';
+  },
+  // 1 NECESSITATS
+  function(){
+    var checks=[
+      'Necessita rampa elèctrica per a cadira de rodes',
+      'Ús diari urbà + caps de setmana (aprox. 25 km/dia)',
+      'Pressupost fins a 35.000 € amb finançament',
+      'Discapacitat 65% reconeguda → ajuts fiscals possibles'
+    ];
+    var html='<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.c1,'Consulta comercial')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 2 — Detecció de necessitats</div>'+
+        '<div class="card-title">Escoltem abans de proposar res</div>'+
+        '<div class="card-sub">El comercial fa preguntes obertes i pren notes. L\'objectiu és entendre la situació real de la Roser: mobilitat, ús, pressupost i ajuts disponibles.</div>'+
+        '<div class="check-list">';
+    checks.forEach(function(t,i){
+      var on=state.checks[i];
+      html+='<div class="check-item '+(on?'check-item-on':'')+'" onclick="toggleCheck('+i+')" id="ck'+i+'">'+
+        '<div class="cb '+(on?'cb-on':'')+'" id="cb'+i+'">'+(on?'✓':'')+'</div>'+
+        '<span class="check-text '+(on?'check-text-on':'')+'">'+t+'</span>'+
+      '</div>';
+    });
+    html+='</div>'+
+      '<div class="photo-grid">'+tile(IMGS.c1,'Consulta',true)+tile(IMGS.c2,'Notes')+tile(IMGS.c3,'Perfil')+'</div>'+
+      '<div class="info-row"><span class="info-icon">💡</span><div class="info-text">Fes clic per marcar cada necessitat detectada. Un bon diagnòstic evita proposar el vehicle equivocat.</div></div>'+
+      '<button class="btn btn-primary" onclick="next()">Continuar →</button>'+
+      '<button class="btn btn-back" onclick="prev()">← Tornar</button>'+
+    '</div></div>';
+    return html;
+  },
+  // 2 VEHICLE
+  function(){
+    var cars=[
+      {id:'kangoo',badge:'b-adp',blabel:'♿ Adaptat',name:'Renault Kangoo E-Tech',price:'Des de 31.900 € (IVA 4%)'},
+      {id:'caddy',badge:'b-adp',blabel:'♿ Adaptat',name:'Volkswagen Caddy',price:'Des de 32.500 €'},
+      {id:'tarraco',badge:'b-hyb',blabel:'🔋 Híbrid',name:'SEAT Tarraco Híbrid',price:'Des de 28.900 €'},
+      {id:'ev6',badge:'b-elec',blabel:'⚡ Elèctric',name:'Kia EV6',price:'Des de 34.500 €'},
+    ];
+    var html='<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.v1,'Showroom')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 3 — Presentació de vehicles</div>'+
+        '<div class="card-title">Triem les millors opcions per a la Roser</div>'+
+        '<div class="card-sub">Basant-nos en les necessitats detectades, presentem 4 opcions. La Roser pot seure, tocar i fer preguntes sense compromís. Fes clic per seleccionar.</div>'+
+        '<div class="car-opts">';
+    cars.forEach(function(c){
+      var sel=state.car===c.id;
+      html+='<div class="car-opt '+(sel?'car-opt-sel':'')+'" onclick="selectCar(\''+c.id+'\')">'+
+        '<span class="car-badge '+c.badge+'">'+c.blabel+'</span>'+
+        '<div class="car-opt-name">'+c.name+'</div>'+
+        '<div class="car-opt-price">'+c.price+'</div>'+
+      '</div>';
+    });
+    html+='</div>'+
+      '<div id="carMsg"></div>'+
+      '<div class="photo-grid">'+tile(IMGS.v1,'Showroom',true)+tile(IMGS.v2,'Prova conducció')+tile(IMGS.v3,'Opcions')+'</div>'+
+      '<button class="btn btn-primary" id="btnV" onclick="next()" style="'+(state.car?'':'display:none')+'">Continuar →</button>'+
+      '<button class="btn btn-back" onclick="prev()">← Tornar</button>'+
+    '</div></div>';
+    return html;
+  },
+  // 3 ADAPTACIÓ
+  function(){
+    return '<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.a1,'Taller adaptació')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 4 — Adaptació tècnica</div>'+
+        '<div class="card-title">El taller especialitzat de Cars4All</div>'+
+        '<div class="card-sub">La tècnica Mireia explica en persona les adaptacions que s\'instal·laran al Kangoo. Tot homologat per la DGT. El client veu el taller i entén cada modificació.</div>'+
+        '<div class="dialogue">'+
+          '<div class="msg"><div class="m-av m-av-staff">👩‍🔧</div><div><div class="m-name">Mireia — Tècnica d\'adaptacions</div><div class="bubble b-staff">Instal·larem 4 elements certificats DGT. El vehicle estarà llest en 10 dies laborables amb tota la documentació inclosa.</div></div></div>'+
+        '</div>'+
+        '<div class="check-list">'+
+          '<div class="check-item check-item-on"><div class="cb cb-on">✓</div><span class="check-text check-text-on">Rampa elèctrica posterior — 1.800 € (capacitat 350 kg)</span></div>'+
+          '<div class="check-item check-item-on"><div class="cb cb-on">✓</div><span class="check-text check-text-on">Controls manuals gas/fre certificats DGT — 950 €</span></div>'+
+          '<div class="check-item check-item-on"><div class="cb cb-on">✓</div><span class="check-text check-text-on">Ancoratge cadira ECE R14 (4 punts automàtics) — 320 €</span></div>'+
+          '<div class="check-item check-item-on"><div class="cb cb-on">✓</div><span class="check-text check-text-on">Retrovisor panoràmic adaptat — 160 €</span></div>'+
+        '</div>'+
+        '<div class="photo-grid">'+tile(IMGS.a1,'Taller',true)+tile(IMGS.a2,'Rampa')+tile(IMGS.a3,'Controls')+'</div>'+
+        '<div class="info-row"><span class="info-icon">⭐</span><div class="info-text"><strong>Diferencial Cars4All:</strong> Taller d\'adaptació propi. Total adaptacions: <strong>3.230 €</strong> inclosos al preu final.</div></div>'+
+        '<button class="btn btn-primary" onclick="next()">Continuar →</button>'+
+        '<button class="btn btn-back" onclick="prev()">← Tornar</button>'+
+      '</div></div>';
+  },
+  // 4 FINANÇAMENT
+  function(){
+    var opts=[
+      {id:'pmr',name:'Finançament PMR (discapacitat)',detail:'3.000 € entrada · 72 mesos · TIN 3,5%',price:'438 €/mes',badge:'fb-rec',blabel:'Recomanat'},
+      {id:'std',name:'Finançament estàndard',detail:'5.000 € entrada · 60 mesos · TIN 5,9%',price:'512 €/mes',badge:'fb-std',blabel:'Estàndard'},
+      {id:'cash',name:'Pagament al comptat',detail:'Descompte addicional 2% inclòs',price:'34.427 €',badge:'fb-std',blabel:'Comptant'},
+    ];
+    var html='<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.f1,'Finançament')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 5 — Finançament i ajuts</div>'+
+        '<div class="card-title">La millor opció per a la Roser</div>'+
+        '<div class="card-sub">Preu final vehicle + adaptacions: <strong>35.130 €</strong>. Amb els ajuts per discapacitat, el cost real baixa significativament. Selecciona una opció.</div>'+
+        '<div class="fin-rows">';
+    opts.forEach(function(o){
+      var sel=state.fin===o.id;
+      html+='<div class="fin-row '+(sel?'fin-row-sel':'')+'" onclick="selectFin(\''+o.id+'\')">'+
+        '<div><div class="fin-name">'+o.name+'</div><div class="fin-detail">'+o.detail+'</div></div>'+
+        '<span class="fin-badge '+o.badge+'">'+o.blabel+'</span>'+
+        '<div class="fin-price">'+o.price+'</div>'+
+      '</div>';
+    });
+    html+='</div>'+
+      '<div class="info-row info-row-success"><span class="info-icon">💰</span><div class="info-text"><strong>Ajuts aplicables:</strong> IVA 4% (−2.300 €) · MOVES III (−7.000 €) · Exempció IVTM (−120 €/any) · Deducció IRPF 10% adaptació (−323 €)</div></div>'+
+      '<div class="photo-grid">'+tile(IMGS.f1,'Comercial',true)+tile(IMGS.f2,'Contracte')+tile(IMGS.f3,'Ajuts')+'</div>'+
+      '<button class="btn btn-primary" id="btnF" onclick="next()" style="'+(state.fin?'':'display:none')+'">Continuar →</button>'+
+      '<button class="btn btn-back" onclick="prev()">← Tornar</button>'+
+    '</div></div>';
+    return html;
+  },
+  // 5 PROBLEMA
+  function(){
+    var steps=[
+      {t:'Comunicar immediatament al client',d:'Marc truca a la Roser en menys de 30 minuts. Explica la situació amb honestedat i sense excuses.'},
+      {t:'Oferir vehicle de substitució gratuït',d:'Cars4All posa a disposició un vehicle adaptat de cortesia sense cost mentre es resol la incidència.'},
+      {t:'Escalar al proveïdor i accelerar reposició',d:'El departament tècnic contacta el proveïdor i aconsegueix reduir l\'espera de 10 a 5 dies.'},
+      {t:'Compensació al client per les molèsties',d:'S\'ofereix un any de manteniment gratuït (valor 350 €) com a compensació per l\'espera imprevista.'},
+      {t:'Seguiment fins al tancament definitiu',d:'El responsable de postvenda fa un seguiment diari i confirma l\'entrega amb la Roser satisfeta.'},
+    ];
+    var html='<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.p1,'Problema al concessionari')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag-danger">⚠️ PAS 6 — Gestió d\'incidència real</div>'+
+        '<div class="card-title">Problema: la rampa arriba amb defecte</div>'+
+        '<div class="card-sub">Quan el vehicle ja estava preparat per a l\'entrega, el tècnic detecta que la rampa elèctrica té un defecte de fàbrica. La Roser ja estava esperant el cotxe. Com actuem?</div>'+
+        '<div class="prob-box">'+
+          '<div class="prob-title">🚨 Incidència detectada</div>'+
+          '<div class="prob-desc">Rampa elèctrica defectuosa. El proveïdor confirma que cal substituir la peça. Temps d\'espera addicional: 5 dies. La Roser ja ha signat el contracte i esperava l\'entrega avui.</div>'+
+          '<div class="prob-steps">';
+    steps.forEach(function(s,i){
+      var done=state.probSteps[i];
+      html+='<div class="prob-step '+(done?'prob-step-done':'')+'" onclick="toggleProb('+i+')" id="ps'+i+'">'+
+        '<div class="ps-num '+(done?'ps-num-done':'')+'" id="psn'+i+'">'+(done?'✓':(i+1))+'</div>'+
+        '<div><div class="ps-title">'+s.t+'</div><div class="ps-desc">'+s.d+'</div></div>'+
+      '</div>';
+    });
+    html+='</div></div>'+
+      '<div class="info-row info-row-warn"><span class="info-icon">💡</span><div class="info-text">Fes clic a cada acció per marcar-la com a completada. Una incidència ben gestionada fidelitza més que una venda sense problemes.</div></div>'+
+      '<button class="btn btn-primary" onclick="next()">Incidència resolta → Entrega →</button>'+
+      '<button class="btn btn-back" onclick="prev()">← Tornar</button>'+
+    '</div></div>';
+    return html;
+  },
+  // 6 ENTREGA
+  function(){
+    return '<div class="card">'+
+      '<div class="photo-box">'+phImg(IMGS.e1,'Entrega del vehicle')+'</div>'+
+      '<div class="card-body">'+
+        '<div class="section-tag">PAS 7 — Entrega i tancament</div>'+
+        '<div class="card-title">La Roser recull el seu vehicle</div>'+
+        '<div class="card-sub">El gran moment. Marc presenta el Kangoo E-Tech adaptat, explica totes les funcions i s\'assegura que la Roser marxi segura i 100% satisfeta.</div>'+
+        '<div class="dialogue">'+
+          '<div class="msg msg-r"><div class="m-av m-av-client">🧑‍🦽</div><div><div class="m-name">Roser</div><div class="bubble b-client">Estic molt contenta de com heu gestionat el problema. No esperava el vehicle de cortesia ni la compensació. Molt professional tot plegat.</div></div></div>'+
+          '<div class="msg"><div class="m-av m-av-staff">👨‍💼</div><div><div class="m-name">Marc</div><div class="bubble b-staff">Gràcies, Roser. T\'explico el funcionament de la rampa i els controls. I recorda que tens el nostre número directe per qualsevol dubte.</div></div></div>'+
+        '</div>'+
+        '<div class="photo-grid">'+tile(IMGS.e1,'Entrega',true)+tile(IMGS.e2,'Vehicle adaptat')+tile(IMGS.e3,'Client satisfeta')+'</div>'+
+        '<div class="final-box">'+
+          '<div class="final-icon">✅</div>'+
+          '<div class="final-title">Venda tancada amb èxit</div>'+
+          '<div class="final-sub">Incidència gestionada, client satisfeta, fidelització assegurada. Això és Cars4All.</div>'+
+          '<div class="final-grid">'+
+            '<div class="fg"><div class="fg-l">Vehicle</div><div class="fg-v">Renault Kangoo E-Tech</div></div>'+
+            '<div class="fg"><div class="fg-l">Preu final</div><div class="fg-v">35.130 €</div></div>'+
+            '<div class="fg"><div class="fg-l">Quota mensual</div><div class="fg-v">438 €/mes · 72 mesos</div></div>'+
+            '<div class="fg"><div class="fg-l">Estalvi ajuts</div><div class="fg-v">~9.743 €</div></div>'+
+            '<div class="fg"><div class="fg-l">Incidència resolta</div><div class="fg-v">5 dies · Vehicle cortesia</div></div>'+
+            '<div class="fg"><div class="fg-l">Compensació</div><div class="fg-v">Manteniment 1 any gratis</div></div>'+
+          '</div>'+
+        '</div>'+
+        '<button class="btn btn-back" onclick="restart()" style="margin-top:10px">↩ Tornar a l\'inici</button>'+
+      '</div></div>';
+  },
+];
+
+function renderStepper(){
+  var html='';
+  STEPS.forEach(function(s,i){
+    var st=i<cur?'done':i===cur?(s.prob?'prob':'active'):'pend';
+    var ic=st==='done'?'✓':st==='prob'?'⚠':(i+1);
+    if(i>0) html+='<div class="sline '+(i<=cur?'sline-done':'')+'"></div>';
+    html+='<div class="sc sc-'+st+'">'+ic+'</div>';
+    html+='<span class="sl sl-'+st+'">'+s.l+'</span>';
+  });
+  document.getElementById('stepperEl').innerHTML=html;
+}
+
+function renderSide(){
+  var isProblem=cur===5;
+  document.getElementById('topLabel').textContent='Pas '+(cur+1)+' de '+STEPS.length;
+  var badge=document.getElementById('topBadge');
+  badge.className='top-badge '+(cur===6?'badge-done':isProblem?'badge-problem':'badge-active');
+  badge.textContent=cur===6?'Completat':isProblem?'Incidència':'En curs';
+
+  var progHTML='';
+  STATUSES.forEach(function(s,i){
+    var st=i<cur?'done':i===cur?(i===5?'prob':'active'):'pend';
+    var col=st==='done'?'#16a34a':st==='active'?'#1d4ed8':st==='prob'?'#dc2626':'#e2e8f0';
+    var tc=st==='done'?'#15803d':st==='active'?'#1d4ed8':st==='prob'?'#dc2626':'#94a3b8';
+    var fw=st!=='pend'?'700':'400';
+    progHTML+='<div class="pi"><div class="pd" style="background:'+col+'"></div><span style="color:'+tc+';font-weight:'+fw+'">'+s+'</span></div>';
+  });
+
+  document.getElementById('sideEl').innerHTML=
+    '<div class="side-card"><h4>Client</h4>'+
+      '<div class="client-row"><div class="av">🧑‍🦽</div><div><div class="cl-name">Roser Mas</div><div class="cl-sub">Mobilitat reduïda · 45 anys</div></div></div>'+
+      '<div class="cl-need">Necessita vehicle adaptat amb rampa. Pressupost fins a 35.000 € amb finançament. Discapacitat 65% reconeguda.</div>'+
+    '</div>'+
+    '<div class="side-card"><h4>Progrés de la venda</h4><div class="prog-list">'+progHTML+'</div></div>'+
+    '<div class="side-card"><h4>Estat</h4><div class="stat-grid">'+
+      '<div class="stat-box"><div class="stat-val '+(isProblem?'stat-val-danger':'')+'">'+(cur+1)+'/7</div><div class="stat-lbl">Pas actual</div></div>'+
+      '<div class="stat-box"><div class="stat-val '+(isProblem?'stat-val-danger':'')+'">'+(Math.round((cur+1)/7*100))+'%</div><div class="stat-lbl">Completat</div></div>'+
+    '</div></div>'+
+    '<div class="tip-box '+(isProblem?'tip-box-warn':'')+'">'+
+      '<div class="tip-label">'+(isProblem?'⚠️ Gestió de crisi':'💡 Consell del comercial')+'</div>'+
+      '<p>'+TIPS[cur]+'</p>'+
+    '</div>';
+}
+
+function render(){
+  renderStepper();
+  renderSide();
+  document.getElementById('mainEl').innerHTML=SCENES[cur]();
+  window.scrollTo(0,0);
+}
+
+function next(){if(cur<STEPS.length-1){cur++;render();}}
+function prev(){if(cur>0){cur--;render();}}
+function restart(){cur=0;state={car:null,fin:null,checks:[false,false,false,false],probSteps:[false,false,false,false,false]};render();}
+
+function toggleCheck(i){
+  state.checks[i]=!state.checks[i];
+  var item=document.getElementById('ck'+i);
+  var cb=document.getElementById('cb'+i);
+  if(state.checks[i]){
+    item.className='check-item check-item-on';
+    cb.className='cb cb-on';
+    cb.textContent='✓';
+    item.querySelector('.check-text').className='check-text check-text-on';
+  } else {
+    item.className='check-item';
+    cb.className='cb';
+    cb.textContent='';
+    item.querySelector('.check-text').className='check-text';
+  }
+}
+
+function selectCar(id){
+  state.car=id;
+  var names={kangoo:'Renault Kangoo E-Tech — ideal per a la Roser: rampa posterior i espai homologat per a cadira de rodes.',caddy:'Volkswagen Caddy — molt espaciós, rampa lateral, bona opció secundària.',tarraco:'SEAT Tarraco Híbrid — necessitaria adaptació afegida, menys recomanat per PMR.',ev6:'Kia EV6 — elèctric excel·lent però adaptació menys estàndard per PMR.'};
+  document.getElementById('mainEl').innerHTML=SCENES[cur]();
+  var msg=document.getElementById('carMsg');
+  if(msg) msg.innerHTML='<div class="msg-box success">✅ Seleccionat: '+names[id]+'</div>';
+  var btn=document.getElementById('btnV');
+  if(btn) btn.style.display='flex';
+}
+
+function selectFin(id){
+  state.fin=id;
+  document.getElementById('mainEl').innerHTML=SCENES[cur]();
+  var btn=document.getElementById('btnF');
+  if(btn) btn.style.display='flex';
+}
+
+function toggleProb(i){
+  state.probSteps[i]=!state.probSteps[i];
+  var step=document.getElementById('ps'+i);
+  var num=document.getElementById('psn'+i);
+  if(state.probSteps[i]){
+    step.className='prob-step prob-step-done';
+    num.className='ps-num ps-num-done';
+    num.textContent='✓';
+    step.querySelector('.ps-title').style.color='#15803d';
+  } else {
+    step.className='prob-step';
+    num.className='ps-num';
+    num.textContent=(i+1);
+    step.querySelector('.ps-title').style.color='';
+  }
+}
+
+render();
+</script>
+</body>
+</html>
